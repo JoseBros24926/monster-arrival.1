@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Monster Arrival</title>
+
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    background: #111;
+    color: white;
+}
+
+#game { margin-top: 30px; }
+
+button {
+    padding: 10px;
+    margin: 5px;
+    cursor: pointer;
+}
+
+.bar {
+    width: 300px;
+    height: 20px;
+    background: red;
+    margin: auto;
+}
+
+#bossHP {
+    height: 20px;
+    background: lime;
+    width: 100%;
+    transition: 0.2s;
+}
+</style>
+</head>
+
+<body>
+
+<h1>👹 The Monster Arrival 👹</h1>
+
+<div id="game">
+    <h2 id="question">Press Start</h2>
+    <div id="options"></div>
+
+    <p>⏱ Time: <span id="time">15</span></p>
+    <p>❤️ Lives: <span id="lives">3</span></p>
+
+    <h3>👹 Boss HP</h3>
+    <div class="bar"><div id="bossHP"></div></div>
+
+    <button onclick="startGame()">Start Game</button>
+</div>
+
+<script>
+
+const allQuestions = [
+ {q:"We ___ nice shoes", a:"have", o:["has","have","is","are"]},
+ {q:"She ___ playing", a:"is", o:["are","am","is","be"]},
+ {q:"I ___ from Mexico", a:"am", o:["is","are","am","be"]},
+ {q:"They ___ happy", a:"are", o:["is","are","be","am"]},
+ {q:"He ___ a car", a:"has", o:["have","has","is","are"]},
+ {q:"We ___ English", a:"speak", o:["speaks","speak","spoke","speaking"]},
+ {q:"She ___ a book", a:"reads", o:["read","reads","reading","readed"]},
+ {q:"I ___ hungry", a:"am", o:["is","are","am","be"]},
+ {q:"They ___ soccer", a:"play", o:["plays","play","played","playing"]},
+ {q:"He ___ fast", a:"runs", o:["run","runs","ran","running"]},
+ {q:"We ___ friends", a:"are", o:["is","are","am","be"]},
+ {q:"She ___ homework", a:"does", o:["do","does","did","doing"]},
+ {q:"I ___ football", a:"play", o:["plays","play","played","playing"]},
+ {q:"They ___ school", a:"go to", o:["go to","goes to","going to","went to"]},
+ {q:"He ___ music", a:"likes", o:["like","likes","liking","liked"]},
+ {q:"We ___ games", a:"play", o:["play","plays","played","playing"]},
+ {q:"She ___ fast", a:"runs", o:["run","runs","ran","running"]},
+ {q:"I ___ English", a:"speak", o:["speak","speaks","spoke","speaking"]},
+ {q:"They ___ happy", a:"are", o:["is","are","am","be"]},
+ {q:"He ___ homework", a:"does", o:["do","does","did","doing"]},
+ {q:"We ___ TV", a:"watch", o:["watches","watch","watched","watching"]},
+ {q:"I ___ school", a:"like", o:["likes","like","liked","liking"]},
+ {q:"She ___ music", a:"loves", o:["love","loves","loving","loved"]},
+ {q:"They ___ cars", a:"drive", o:["drives","drive","driving","drove"]},
+ {q:"He ___ water", a:"drinks", o:["drink","drinks","drinking","drank"]}
+];
+
+let questions = [];
+let index = 0;
+let lives = 3;
+let bossHP = 200;
+let time = 15;
+let timer;
+
+function shuffle(array){
+    return array.sort(() => Math.random() - 0.5);
+}
+
+function startGame(){
+    questions = shuffle([...allQuestions]).slice(0, 20);
+
+    index = 0;
+    lives = 3;
+    bossHP = 200;
+
+    document.getElementById("bossHP").style.width = "100%";
+    document.getElementById("lives").innerText = lives;
+
+    nextQuestion();
+}
+
+function nextQuestion(){
+
+    if(index >= questions.length){
+        alert("🎉 You cleared all questions!");
+        return;
+    }
+
+    if(lives <= 0){
+        alert("💀 Game Over!");
+        return;
+    }
+
+    let q = questions[index];
+    document.getElementById("question").innerText = q.q;
+
+    let options = shuffle([...q.o]);
+
+    let optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
+
+    options.forEach(opt => {
+        let btn = document.createElement("button");
+        btn.innerText = opt;
+        btn.onclick = () => checkAnswer(opt);
+        optionsDiv.appendChild(btn);
+    });
+
+    time = 15;
+    document.getElementById("time").innerText = time;
+
+    clearInterval(timer);
+    timer = setInterval(() => {
+        time--;
+        document.getElementById("time").innerText = time;
+
+        if(time <= 0){
+            wrongAnswer();
+        }
+    }, 1000);
+}
+
+function checkAnswer(answer){
+    clearInterval(timer);
+
+    let correct = questions[index].a;
+
+    if(answer === correct){
+        let damage = time * 3;
+        bossHP -= damage;
+
+        if(bossHP < 0) bossHP = 0;
+
+        document.getElementById("bossHP").style.width = (bossHP / 2) + "%";
+    } else {
+        wrongAnswer();
+        return;
+    }
+
+    if(bossHP <= 0){
+        alert("👹 The Monster has been defeated!");
+        return;
+    }
+
+    index++;
+    nextQuestion();
+}
+
+function wrongAnswer(){
+    lives--;
+    document.getElementById("lives").innerText = lives;
+
+    if(lives <= 0){
+        alert("💀 Game Over!");
+        return;
+    }
+
+    index++;
+    nextQuestion();
+}
+
+</script>
+
+</body>
+</html>

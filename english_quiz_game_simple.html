@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>English Quiz Boss Rush</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #1e1e2f;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .game {
+      background: #2d2d44;
+      padding: 30px;
+      border-radius: 20px;
+      width: 500px;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(0,0,0,0.4);
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    .question {
+      font-size: 24px;
+      margin: 20px 0;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      margin: 10px 0;
+      padding: 15px;
+      border: none;
+      border-radius: 10px;
+      font-size: 18px;
+      cursor: pointer;
+      background: #4c6fff;
+      color: white;
+      transition: 0.2s;
+    }
+
+    .btn:hover {
+      transform: scale(1.03);
+    }
+
+    .info {
+      margin-top: 20px;
+      font-size: 18px;
+    }
+
+    .result {
+      font-size: 22px;
+      margin-top: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<div class="game">
+  <h1>English Boss Rush</h1>
+
+  <div id="round">Round 1</div>
+
+  <div class="question" id="question">
+    Loading question...
+  </div>
+
+  <button class="btn" onclick="answer(0)" id="btn0"></button>
+  <button class="btn" onclick="answer(1)" id="btn1"></button>
+  <button class="btn" onclick="answer(2)" id="btn2"></button>
+
+  <div class="info">
+    HP: <span id="hp">100</span><br>
+    Damage: <span id="damage">10</span>
+  </div>
+
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "What color is the sky?",
+    options: ["Blue", "Dog", "Pizza"],
+    correct: 0
+  },
+  {
+    q: "How do you say 'Hola' in English?",
+    options: ["Cat", "Hello", "Banana"],
+    correct: 1
+  },
+  {
+    q: "Which one is an animal?",
+    options: ["Chair", "Table", "Dog"],
+    correct: 2
+  },
+  {
+    q: "What is the opposite of hot?",
+    options: ["Cold", "Fast", "Big"],
+    correct: 0
+  },
+  {
+    q: "How many days are in a week?",
+    options: ["5", "7", "10"],
+    correct: 1
+  }
+];
+
+let currentQuestion;
+let round = 1;
+let hp = 100;
+let damage = 10;
+
+function loadQuestion() {
+  currentQuestion = questions[Math.floor(Math.random() * questions.length)];
+
+  document.getElementById("question").innerText = currentQuestion.q;
+
+  document.getElementById("btn0").innerText = currentQuestion.options[0];
+  document.getElementById("btn1").innerText = currentQuestion.options[1];
+  document.getElementById("btn2").innerText = currentQuestion.options[2];
+
+  document.getElementById("round").innerText = "Round " + round;
+}
+
+function answer(choice) {
+
+  const result = document.getElementById("result");
+
+  if(choice === currentQuestion.correct) {
+
+    result.innerText = "Correct! Enemy defeated!";
+
+    round++;
+
+    if(round % 5 === 0) {
+      hp = Math.floor(hp * 1.05);
+      damage = Math.floor(damage * 1.05);
+
+      result.innerText += "\nLevel Up!";
+    }
+
+    document.getElementById("hp").innerText = hp;
+    document.getElementById("damage").innerText = damage;
+
+    if(round > 20) {
+      result.innerText = "YOU WON THE GAME!";
+
+      document.getElementById("question").innerText = "Final Boss Defeated!";
+
+      document.getElementById("btn0").style.display = "none";
+      document.getElementById("btn1").style.display = "none";
+      document.getElementById("btn2").style.display = "none";
+
+      return;
+    }
+
+    setTimeout(loadQuestion, 1000);
+
+  } else {
+
+    result.innerText = "Wrong answer... GAME OVER";
+
+    document.getElementById("btn0").disabled = true;
+    document.getElementById("btn1").disabled = true;
+    document.getElementById("btn2").disabled = true;
+  }
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
